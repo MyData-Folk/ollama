@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ollama.rule=Host("ollama.e-hotelmanager.com")
+      - traefik.http.routers.ollama.entrypoints=https
+      - traefik.http.routers.ollama.tls=true
+      - traefik.http.routers.ollama.tls.certresolver=letsencrypt
+      - traefik.http.services.ollama.loadbalancer.server.port=11434
+
+volumes:
+  ollama_data:
+    driver: local
+
+networks:
+  coolify:
+    external: true
